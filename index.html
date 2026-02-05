@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מייצר פגישה אוטומטי</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f8f9fa;
+        }
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .message { font-size: 1.2rem; color: #333; text-align: center; padding: 0 20px; }
+        #fallback-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            display: none; /* יופיע רק אם ההורדה לא התחילה */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loader" id="loader"></div>
+    <div class="message" id="msg">מייצר קובץ פגישה להפסקה מתוכננת...</div>
+    <button id="fallback-btn" onclick="triggerDownload()">הורד ידנית</button>
+
+    <script>
+        function triggerDownload() {
+            const icsContent = [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "PRODID:-//CRM//HE",
+                "BEGIN:VEVENT",
+                "DTSTAMP:20260205T120000Z",
+                "DTSTART:20260210T090000Z",
+                "DTEND:20260210T100000Z",
+                "SUMMARY:הפסקה מתוכננת",
+                "DESCRIPTION:נשלח אוטומטית מה-CRM",
+                "END:VEVENT",
+                "END:VCALENDAR"
+            ].join("\r\n");
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            
+            a.href = url;
+            a.download = "meeting.ics";
+            document.body.appendChild(a);
+            a.click();
+            
+            // עדכון ממשק
+            document.getElementById('msg').innerText = "הקובץ נוצר! בדוק את ההורדות או את היומן.";
+            document.getElementById('loader').style.display = 'none';
+            
+            setTimeout(() => {
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            }, 100);
+        }
+
+        // הפעלה אוטומטית מיד עם טעינת הדף
+        window.onload = function() {
+            setTimeout(() => {
+                triggerDownload();
+                // אם אחרי 2 שניות המשתמש עדיין כאן, נציג את כפתור הגיבוי
+                setTimeout(() => {
+                    document.getElementById('fallback-btn').style.display = 'block';
+                }, 2000);
+            }, 500); // השהייה קלה כדי לוודא שהדף נטען
+        };
+    </script>
+</body>
+</html>
